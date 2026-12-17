@@ -10,10 +10,18 @@ update:
 upgrade:
     uv sync --group dev --group uwsgi --upgrade
 
-lint:
-    uv run ruff check .
+fmt:
+    uv run ruff check --fix .
+    uv run ruff format src tests
+    uv run ty check --fix src tests
 
-test: lint unittest
+test: lint typecheck unittest
+
+lint:
+    uv run ruff check src/ tests/
+
+typecheck:
+    uv run ty check src/ tests/
 
 unittest test_suite=default_unittest_suite:
     uv run pytest -sxv {{test_suite}}
@@ -35,14 +43,6 @@ cov test_suite=default_unittest_suite:
     rm -rf htmlcov
     uv run pytest --cov-report=html --cov={{package}} {{test_suite}}
     xdg-open htmlcov/index.html
-
-fmt:
-    uv run ruff check --fix .
-    uv run ruff format src tests
-
-mypy:
-    uv run mypy src/ tests/
-
 
 release major_minor_patch: test && changelog
     uv version --bump {{major_minor_patch}}
